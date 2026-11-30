@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Bóveda E-R · PROG 306</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#e9f0ee;--grid:#cfdcd8;--card:#fbfdfc;--ink:#14262e;--mut:#51666d;--teal:#0e7c86;--tealbg:#d5ecee;--gold:#c98a00;--goldbg:#fbeab8;--red:#c8401f;--redbg:#f8d9cf;--green:#1f7a4d;--greenbg:#d3ecdd;--line:#14262e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1c21;--grid:#1a2b32;--card:#172830;--ink:#e6f0ee;--mut:#9db3b9;--teal:#4fc3cd;--tealbg:#16363c;--gold:#f2b705;--goldbg:#3a3010;--red:#ff7a57;--redbg:#3d2119;--green:#59d38f;--greenbg:#163626;--line:#e6f0ee}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1c21;--grid:#1a2b32;--card:#172830;--ink:#e6f0ee;--mut:#9db3b9;--teal:#4fc3cd;--tealbg:#16363c;--gold:#f2b705;--goldbg:#3a3010;--red:#ff7a57;--redbg:#3d2119;--green:#59d38f;--greenbg:#163626;--line:#e6f0ee}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:400 16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1,h2,h3{font-family:"Bricolage Grotesque","IBM Plex Sans",sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,8vw,52px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:26px;font-weight:800}
+h3{font-size:20px;font-weight:600}
+p{margin:0 0 12px}
+.mut{color:var(--mut)}
+.hud{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:600;font-size:15px}
+.chip.xp{background:var(--goldbg)}
+.hearts{color:var(--red);letter-spacing:2px;font-size:18px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:4px 4px 0 var(--line)}
+.lvl{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center}
+.lvl.lock{opacity:.55}
+.tag{display:inline-block;background:var(--tealbg);color:var(--teal);border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600;margin-bottom:6px}
+.stars{color:var(--gold);font-size:20px;letter-spacing:2px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--teal);color:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 18px;font-weight:600;box-shadow:3px 3px 0 var(--line)}
+:root[data-theme="dark"] .btn{color:#0f1c21}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#0f1c21}}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.btn[disabled]{background:var(--grid);color:var(--mut);box-shadow:none;cursor:not-allowed}
+.btn.ghost{background:var(--card);color:var(--ink)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.opt:hover:not([disabled]){background:var(--tealbg)}
+.opt.ok{background:var(--greenbg);border-color:var(--green)}
+.opt.bad{background:var(--redbg);border-color:var(--red)}
+.opt[disabled]{cursor:default}
+.bar{height:12px;border:2px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--teal);transition:width .3s}
+.fb{border-radius:10px;padding:12px 14px;margin:4px 0 14px;border:2px solid var(--line)}
+.fb.ok{background:var(--greenbg)}.fb.bad{background:var(--redbg)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.rank{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:22px}
+.how{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:15px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var L=[{"n": "Nivel 1", "t": "Entidades y atributos", "p": "Modelo E-R", "q": [["¿Qué es una entidad en el modelo E-R?", ["Un objeto del mundo real distinguible de otros, del que se guardan datos", "Una columna de una tabla", "Una relación entre dos tablas", "Un valor concreto de un atributo"], "Por ejemplo, Estudiante o Curso. Se dibuja como un rectángulo."], ["¿Qué es un atributo?", ["Una propiedad que describe a una entidad o a una relación", "Un conjunto de entidades", "Una restricción de integridad", "Un diagrama completo"], "Por ejemplo, nombre o correo. Se dibuja como una elipse."], ["El atributo dirección, que se divide en calle, ciudad y código postal, es…", ["Compuesto", "Derivado", "Multivalor", "Clave"], "Un atributo compuesto se forma por componentes más pequeños con significado propio."], ["El atributo edad, que se calcula a partir de fecha_nacimiento, es…", ["Derivado", "Compuesto", "Multivalor", "Débil"], "Un atributo derivado no se almacena: se obtiene de otro. Se dibuja con elipse punteada."], ["Un estudiante puede tener varios teléfonos. Ese atributo es…", ["Multivalor", "Derivado", "Simple", "Clave"], "El atributo multivalor admite varios valores por instancia. Se dibuja con elipse doble."], ["Una entidad débil se caracteriza por…", ["No tener clave propia suficiente y depender de una entidad fuerte para identificarse", "Tener pocos atributos", "No participar en ninguna relación", "Ser siempre un atributo derivado"], "Se dibuja con rectángulo doble y se identifica con la clave de la entidad fuerte más su clave parcial."]]}, {"n": "Nivel 2", "t": "Relaciones y claves", "p": "Modelo E-R", "q": [["El grado de una relación en el diagrama E-R es…", ["El número de entidades que participan en ella", "El número de atributos de la entidad", "El número de filas de la tabla", "El máximo de instancias relacionadas"], "Binaria = grado 2, ternaria = grado 3."], ["Un profesor dicta muchos cursos, pero cada curso lo dicta un solo profesor. La cardinalidad es…", ["Uno a muchos (1:N)", "Uno a uno (1:1)", "Muchos a muchos (N:M)", "Ternaria"], "Un lado participa con una instancia y el otro con muchas."], ["Los estudiantes se matriculan en muchos cursos y cada curso tiene muchos estudiantes. En el modelo lógico esto genera…", ["Una tabla intermedia con las claves de ambas entidades", "Una sola tabla con las dos entidades fusionadas", "Una clave foránea solo en Curso", "Nada: no se puede representar"], "Una relación N:M se resuelve con una tabla propia cuya clave combina ambas claves foráneas."], ["Participación total de una entidad en una relación significa que…", ["Toda instancia de la entidad debe estar relacionada (línea doble)", "Ninguna instancia participa", "Solo la mitad de las instancias participa", "La relación no puede tener atributos"], "En la participación parcial, algunas instancias pueden quedar sin relacionar."], ["¿Cuál es la diferencia entre clave candidata y clave primaria?", ["La primaria es la candidata elegida para identificar cada instancia", "La candidata referencia a otra tabla", "La primaria puede repetirse", "La primaria admite valores nulos"], "Toda clave primaria es candidata, pero no toda candidata se elige como primaria."]]}, {"n": "Nivel 3", "t": "Del diagrama al modelo lógico", "p": "Modelo E-R", "q": [["En un diagrama E-R, un rombo representa…", ["Una relación entre entidades", "Una entidad", "Un atributo derivado", "Una clave primaria"], "Rectángulo = entidad, elipse = atributo, rombo = relación."], ["En el diseño lógico, una entidad débil se convierte en una tabla cuya clave primaria es…", ["La clave de la entidad fuerte combinada con su clave parcial", "Solo su clave parcial", "Ninguna: las tablas débiles no llevan clave", "Un atributo derivado"], "La clave compuesta preserva la dependencia de identificación."], ["La especialización en el modelo E-R avanzado permite…", ["Definir subtipos de una entidad que heredan sus atributos", "Unir dos entidades sin relación", "Eliminar las claves primarias", "Calcular atributos derivados"], "Por ejemplo, Empleado se especializa en Docente y Administrativo. La generalización es el camino inverso."], ["Al convertir una relación 1:N al modelo relacional…", ["La clave primaria del lado uno pasa como clave foránea al lado muchos", "Siempre se crea una tabla intermedia", "La clave foránea va en el lado uno", "Se elimina una de las entidades"], "Así se conserva el vínculo sin crear una tabla extra."], ["Un atributo multivalor, al pasar al modelo relacional, se convierte en…", ["Una tabla aparte con la clave de la entidad y el valor del atributo", "Una columna con los valores separados por comas", "Una clave primaria", "Nada: se descarta"], "Guardar listas en una celda rompe la primera forma normal."], ["La integridad referencial garantiza que…", ["Cada clave foránea coincida con una clave primaria existente o sea nula", "Ningún atributo tenga valores nulos", "Las tablas no tengan clave primaria", "Las filas estén siempre ordenadas"], "Impide registros huérfanos, como una matrícula de un estudiante inexistente."]]}];
+var S={best:[0,0,0],stars:[0,0,0]},G=null,app=document.getElementById("app");
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function tot(){return S.best[0]+S.best[1]+S.best[2]}
+function rk(x){return x>=160?"Arquitecto de Datos":x>=80?"Analista de Datos":"Aprendiz de Tablas"}
+function hearts(n){return "♥".repeat(Math.max(n,0))+"♡".repeat(3-Math.max(n,0))}
+function stars(n){return "★".repeat(n)+"☆".repeat(3-n)}
+function hud(){return '<div class="hud"><span class="chip xp">'+tot()+' XP</span><span class="chip">'+rk(tot())+'</span>'+(G?'<span class="chip hearts" aria-label="Vidas">'+hearts(G.lives)+'</span><span class="chip">Racha '+G.streak+'</span>':'')+'</div>'}
+function home(){
+  G=null;var all=S.stars.every(function(s){return s>0});
+  var h=hud()+'<h1>La Bóveda E-R</h1><p class="mut" style="margin:10px 0 20px">Gestión de Base de Datos · PROG 306. Abre tres compuertas dominando el modelo entidad-relación, del concepto al diagrama.</p>';
+  L.forEach(function(l,i){
+    var open=i===0||S.stars[i-1]>0,done=S.stars[i]>0;
+    h+='<div class="card lvl'+(open?'':' lock')+'"><div><span class="tag">'+l.n+' · '+l.p+'</span><h3>'+l.t+'</h3><p class="mut" style="margin:4px 0 0">'+l.q.length+' preguntas · '+(done?'Mejor: '+S.best[i]+' XP':'Pendiente')+'</p></div><div style="text-align:right">'+(done?'<div class="stars" aria-label="'+S.stars[i]+' estrellas">'+stars(S.stars[i])+'</div>':'')+'<button class="btn" '+(open?'':'disabled')+' onclick="start('+i+')">'+(open?(done?'Repetir':'Entrar'):'Bloqueado')+'</button></div></div>';
+  });
+  if(all)h+='<div class="card" style="background:var(--goldbg)"><h2>¡Bóveda abierta!</h2><p class="rank" style="margin:8px 0">'+rk(tot())+' · '+tot()+' XP</p><p>Completaste los tres parciales. Repite niveles para mejorar tus estrellas y tu XP.</p></div>';
+  h+='<div class="card"><h3 style="margin-bottom:10px">Cómo se juega</h3><ul class="how"><li><b>XP:</b> cada acierto da 10 XP, más 2 por cada acierto seguido (racha, hasta +6).</li><li><b>Vidas:</b> tienes 3 por nivel. Si pierdes las tres, reintentas el nivel.</li><li><b>Estrellas:</b> las vidas que te queden al terminar. Superar un nivel abre el siguiente.</li><li><b>Rangos:</b> Aprendiz (0 XP), Analista (80 XP), Arquitecto (160 XP).</li></ul></div>';
+  app.innerHTML=h;
+}
+function start(l){G={l:l,i:0,lives:3,streak:0,gain:0,done:false};ask()}
+function ask(){
+  var L1=L[G.l],q=L1.q[G.i];G.opts=sh(q[1].map(function(t,k){return{t:t,k:k}}));G.locked=false;
+  var h=hud()+'<span class="tag">'+L1.n+' · '+L1.t+'</span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+L1.q.length+'" aria-valuenow="'+G.i+'"><i style="width:'+(G.i/L1.q.length*100)+'%"></i></div><h2 style="margin-bottom:16px">'+q[0]+'</h2><div id="opts">';
+  G.opts.forEach(function(o,n){h+='<button class="opt" onclick="pick('+n+')">'+o.t+'</button>'});
+  app.innerHTML=h+'</div><div id="fb"></div>';
+}
+function pick(n){
+  if(G.locked)return;G.locked=true;
+  var q=L[G.l].q[G.i],ok=G.opts[n].k===0,bs=document.querySelectorAll(".opt");
+  bs.forEach(function(b,m){b.disabled=true;if(G.opts[m].k===0)b.classList.add("ok");else if(m===n)b.classList.add("bad")});
+  var g=0;
+  if(ok){g=10+Math.min(G.streak,3)*2;G.gain+=g;G.streak++}else{G.lives--;G.streak=0}
+  var last=G.i===L[G.l].q.length-1,dead=G.lives<=0;
+  document.getElementById("fb").innerHTML='<div class="fb '+(ok?'ok':'bad')+'" role="status"><b>'+(ok?'¡Correcto! +'+g+' XP':'Incorrecto. Pierdes una vida.')+'</b><br>'+q[2]+'</div><button class="btn" id="nx">'+(dead?'Ver resultado':last?'Abrir compuerta':'Siguiente')+'</button>';
+  document.getElementById("nx").onclick=function(){dead?end(false):last?end(true):(G.i++,ask())};
+  document.getElementById("nx").focus();
+  var hc=document.querySelector(".hud .hearts");if(hc){hc.textContent=hearts(G.lives)}
+}
+function end(win){
+  var l=G.l,h;
+  if(win){
+    S.best[l]=Math.max(S.best[l],G.gain);S.stars[l]=Math.max(S.stars[l],G.lives);
+    var last=l===L.length-1;
+    h=hud()+'<div class="card" style="background:var(--greenbg)"><h2>Compuerta abierta</h2><p class="stars" style="margin:8px 0">'+stars(G.lives)+'</p><p>'+L[l].t+': +'+G.gain+' XP con '+G.lives+' vida(s) restante(s).</p></div><div class="row"><button class="btn" onclick="home()">'+(last?'Ver la bóveda':'Volver al mapa')+'</button></div>';
+  }else{
+    h=hud()+'<div class="card" style="background:var(--redbg)"><h2>Sin vidas</h2><p style="margin-top:8px">La compuerta sigue cerrada. Repasa las explicaciones y vuelve a intentarlo.</p></div><div class="row"><button class="btn" onclick="start('+l+')">Reintentar nivel</button><button class="btn ghost" onclick="home()">Volver al mapa</button></div>';
+  }
+  G.done=true;var keep=G;G=null;app.innerHTML=h.replace(/<span class="chip hearts"[^]*?<\/span><span class="chip">Racha[^<]*<\/span>/,"");G=null;
+}
+home();
+</script>
+</body>
+</html>
